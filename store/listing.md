@@ -78,7 +78,7 @@ The store only accepts YouTube links, one per language. Upload `video/promo-en.m
 
 | | English | Français |
 |---|---|---|
-| Title | Auto Bcc Rules for Gmail™ – never forget a Bcc again | Règles Auto Bcc pour Gmail™ – n'oublie plus jamais un Cci |
+| Title | Auto Bcc Rules for Gmail™ – never forget a Bcc again | Règles Auto Cci pour Gmail™ – n'oublie plus jamais un Cci |
 | Description | Chrome extension that adds Bcc addresses automatically, based on the address you send from. Free and open source: https://github.com/bdo/auto-bcc-gmail-chrome-plugin | Extension Chrome qui ajoute les adresses en Cci automatiquement, selon l'adresse d'expédition. Gratuite et open source : https://github.com/bdo/auto-bcc-gmail-chrome-plugin |
 
 To change them, edit `video/video.html` and run `node store/video/render.js en` (or `fr`). The music is

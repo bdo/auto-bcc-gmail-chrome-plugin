@@ -1,4 +1,4 @@
-# Règles Auto Bcc pour Gmail™
+# Règles Auto Cci pour Gmail™
 
 [English](README.md)
 

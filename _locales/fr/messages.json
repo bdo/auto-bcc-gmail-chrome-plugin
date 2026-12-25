@@ -3,7 +3,7 @@
     "message": "fr"
   },
   "extensionName": {
-    "message": "Règles Auto Bcc pour Gmail™"
+    "message": "Règles Auto Cci pour Gmail™"
   },
   "extensionDescription": {
     "message": "Ajoute automatiquement des adresses en Cci dans Gmail selon l'adresse d'expédition."
@@ -47,7 +47,7 @@
     }
   },
   "addFailed": {
-    "message": "Auto Bcc : impossible d'ajouter $ADDRESSES$ en Cci. Ajoute l'adresse à la main.",
+    "message": "Auto Cci : impossible d'ajouter $ADDRESSES$ en Cci. Ajoute l'adresse à la main.",
     "placeholders": {
       "addresses": {
         "content": "$1"
