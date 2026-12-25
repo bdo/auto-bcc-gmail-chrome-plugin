@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const FPS = 30;
+const FPS = 60;
 const WORKERS = 4;
 const lang = process.argv[2] ?? 'en';
 const stillsIndex = process.argv.indexOf('--stills');
@@ -51,7 +51,7 @@ async function main() {
     ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(frames, '%05d.jpg'),
       '-i', path.join(__dirname, 'music.m4a'), '-map', '0:v', '-map', '1:a',
       '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709',
-      '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
+      '-c:v', 'libx264', '-preset', 'medium', '-crf', '22',
       '-c:a', 'copy', '-shortest', '-movflags', '+faststart', output],
     { stdio: 'inherit' },
   );
