@@ -11,11 +11,11 @@ import tempfile
 import wave
 
 RATE = 44100
-DURATION = 20
+DURATION = 39
 BEAT = 0.5
 STEP = BEAT / 4
 SIZE = DURATION * RATE
-DROP, END_CARD, LAST_HIT = 4, 16, 18
+DROP, END_CARD, LAST_HIT = 10, 34, 36
 
 random.seed(7)
 left, right = [0.0] * SIZE, [0.0] * SIZE
@@ -116,64 +116,63 @@ def stab(notes, seconds=0.32, decay=11.0, brightness=3600):
     return [s * min(1, i / 60) * min(1, (count - i) / 1200) for i, s in enumerate(filtered)]
 
 
-# One entry per bar: bass root and minor-key chord.
-BARS = {2: (33, (57, 60, 64, 67)), 3: (33, (57, 60, 64, 67)), 4: (29, (57, 60, 64, 65)), 5: (31, (55, 59, 62, 69)),
-        6: (33, (57, 60, 64, 67)), 7: (29, (57, 60, 64, 65)), 8: (31, (55, 59, 62, 69))}
-BASS_STEPS = [(2, 0), (3, 0), (6, 0), (7, 12), (10, 0), (11, 0), (14, 12), (15, 7)]
-STAB_STEPS = [0, 3, 6, 11, 14]
+# Four-bar loop: bass root and minor-key chord.
+LOOP = [(33, (57, 60, 64, 67)), (29, (57, 60, 64, 65)), (36, (55, 60, 64, 67)), (31, (55, 59, 62, 69))]
+BASS_STEPS = [(2, 0), (3, 0), (6, 0), (10, 0), (11, 0), (14, 12)]
+STAB_STEPS = [0, 6, 11]
 
 
 def arrange():
-    # Intro: tense pulse, then a riser and a short silence before the drop.
-    for i in range(16):
-        add(HAT, i * STEP, 0.16 if i % 2 else 0.26, 0.2)
+    # Intro: calm pulse, a hit when the message leaves without its Bcc, then a riser and a short silence.
+    for i in range(int(7.5 / BEAT)):
+        add(HAT, i * BEAT + BEAT / 2, 0.2, 0.2)
+    soft = stab(LOOP[0][1], 1.9, 2.2, 1500)
+    for time in (0, 2, 4, 6):
+        add(soft, time, 0.4, reverb=0.4)
     pulse = bass(33)
-    for i in range(0, 30, 2):
-        add(pulse, i * STEP, 0.34)
-    for time in (0, 1.5):
-        add(IMPACT, time, 0.6, reverb=0.2)
-    for time, volume in ((2, 0.75), (2.5, 0.6), (3, 0.7), (3.5, 0.85)):
-        add(IMPACT, time, volume, reverb=0.15)
-        add(stab((45, 46, 57), 0.3, 9, 2600), time, 0.5, reverb=0.4)
-    riser = lowpass(noise(1.75), lambda t: 300 + 5500 * (t / 1.75) ** 2)
-    add([s * (i / len(riser)) ** 2 for i, s in enumerate(riser)], 2, 0.42)
-    for i in range(6):
-        add(CLAP, 3 + i * STEP, 0.12 + i * 0.05)
+    for i in range(int(7.5 / BEAT)):
+        add(pulse, i * BEAT, 0.42)
+    add(IMPACT, 0, 0.5, reverb=0.2)
+    add(IMPACT, 7.5, 0.85, reverb=0.25)
+    add(stab((45, 46, 57), 1.2, 3, 2600), 7.5, 0.6, reverb=0.5)
+    riser = lowpass(noise(1.8), lambda t: 300 + 5000 * (t / 1.8) ** 2)
+    add([s * (i / len(riser)) ** 2 for i, s in enumerate(riser)], 8, 0.36)
 
     # Groove.
     for beat in range(int(DROP / BEAT), int(LAST_HIT / BEAT)):
         time = beat * BEAT
         add(KICK, time, 0.95)
-        add(OPEN_HAT, time + BEAT / 2, 0.2 if time >= 8 else 0.13, -0.25)
+        add(OPEN_HAT, time + BEAT / 2, 0.2 if time >= 22 else 0.13, -0.25)
         if beat % 2:
             add(CLAP, time, 0.5, reverb=0.25)
-    for step in range(int(DROP / STEP), int(LAST_HIT / STEP)):
-        add(HAT, step * STEP, (0.17, 0.07, 0.12, 0.09)[step % 4], 0.3)
-    for bar, (root, chord) in BARS.items():
-        notes = {offset: bass(root + offset) for offset in (0, 7, 12)}
+    for step in range(int(DROP / STEP), int(LAST_HIT / STEP), 2):
+        add(HAT, step * STEP, 0.15 if step % 4 else 0.1, 0.3)
+    sounds = [({offset: bass(root + offset) for offset in (0, 12)}, stab(chord, brightness=2300), stab(chord, brightness=4000)) for root, chord in LOOP]
+    for bar in range(DROP // 2, END_CARD // 2):
+        notes, dark, bright = sounds[(bar - DROP // 2) % len(LOOP)]
         for step, offset in BASS_STEPS:
             add(notes[offset], bar * 2 + step * STEP, 0.62, ducked=True)
-        hit = stab(chord, brightness=2000 if bar < 4 else 4200)
         for step in STAB_STEPS:
             time = bar * 2 + step * STEP
-            add(hit, time, 0.34 if bar < 4 else 0.42, reverb=0.35, ducked=True)
-            add(hit, time + 3 * STEP, 0.12, 0.7 if step % 2 else -0.7, ducked=True)
-    for time in (DROP, 8, 12, END_CARD, LAST_HIT):
+            hit = bright if time >= 20 else dark
+            add(hit, time, 0.38, reverb=0.35, ducked=True)
+            add(hit, time + 3 * STEP, 0.11, 0.7 if step % 2 else -0.7, ducked=True)
+    for time in (DROP, 20, 30, END_CARD, LAST_HIT):
         add(CRASH, time, 0.3, reverb=0.3)
         add(IMPACT, time, 0.55)
     add(stab((45, 57, 60, 64, 71), 2, 1.6, 3000), LAST_HIT, 0.75, reverb=0.6)
     add(KICK, LAST_HIT, 0.95)
 
     # Sound effects.
-    for time in (1, 7, 9, 9.5, 11.5):
+    for time in (7, 18, 24, 25.5, 29.5):
         add(CLICK, time, 0.5)
-    for time in (1.0, 4.9, 5.85, 6.7, 8.4, 9.75, 11.45, 15.85):
+    for time in (3.85, 7.05, 11.85, 21.85, 29.5, 33.85):
         add(whoosh(0.4), time, 0.5, reverb=0.2)
-    for start, end in ((5.3, 5.75), (6.05, 6.6), (10.95, 11.35)):
-        for i in range(int((end - start) / 0.055)):
-            add(KEY, start + i * 0.055, 0.4, 0.2 if i % 2 else -0.2)
+    for start, end in ((13, 14.25), (15.25, 16.75)):
+        for i in range(int((end - start) / 0.09)):
+            add(KEY, start + i * 0.09, 0.4, 0.2 if i % 2 else -0.2)
     for i, note in enumerate((76, 81, 88)):
-        add(envelope(shape(0.4, lambda t: math.sin(2 * math.pi * hertz(note) * t)), 11), 10 + i * 0.06, 0.2, reverb=0.5)
+        add(envelope(shape(0.4, lambda t: math.sin(2 * math.pi * hertz(note) * t)), 11), 26.5 + i * 0.06, 0.24, reverb=0.5)
 
 
 def master():

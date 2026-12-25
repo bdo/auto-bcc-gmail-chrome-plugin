@@ -5,11 +5,12 @@
   body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; color: #1f1f1f; font-family: system-ui, sans-serif; }
   .layer { position: absolute; inset: 0; visibility: hidden; }
   .stage { position: absolute; inset: 0; transform-origin: 0 0; }
-  #ribbons { overflow: hidden; }
-  #ribbons div { position: absolute; white-space: nowrap; font-size: 230px; font-weight: 900; letter-spacing: -6px; color: transparent; -webkit-text-stroke: 3px currentColor; }
-  #word { display: flex; align-items: center; justify-content: center; font-weight: 900; line-height: 0.95; letter-spacing: -0.045em; white-space: nowrap; color: #fff; }
-  #tag { left: 0; right: 0; top: auto; bottom: 32px; height: auto; text-align: center; }
-  #tag span { display: inline-block; padding: 14px 44px 18px; border-radius: 20px; background: #0a1230; color: #fff; font-size: 70px; font-weight: 800; letter-spacing: -2px; }
+  #title { display: flex; align-items: center; justify-content: center; padding: 0 130px; text-align: center; font-size: 150px; font-weight: 900; line-height: 1.08; letter-spacing: -0.035em; color: #fff; }
+  #title span { display: inline-block; white-space: pre; }
+  #band { top: auto; height: 150px; display: flex; align-items: center; justify-content: center; gap: 34px; background: #0a1230; color: #fff; font-size: 66px; font-weight: 700; letter-spacing: -1.5px; }
+  #band b { display: flex; align-items: center; justify-content: center; width: 92px; height: 92px; border-radius: 50%; background: #7ce8a1; color: #0a1230; font-weight: 900; }
+  #band b:empty { display: none; }
+  .point { position: absolute; left: 330px; display: flex; align-items: center; gap: 46px; font-size: 76px; font-weight: 800; letter-spacing: -2px; color: #fff; }
   .card { position: absolute; left: 360px; top: 190px; width: 1200px; background: #fff; border-radius: 24px; box-shadow: 0 30px 90px #0007; font-size: 34px; }
   .title { padding: 22px 40px; border-radius: 24px 24px 0 0; background: #f2f6fc; font-weight: 600; }
   .row { display: flex; align-items: center; gap: 28px; height: 84px; margin: 0 40px; border-bottom: 2px solid #e4e4e4; }
@@ -17,6 +18,8 @@
   .row.bcc { margin: 0; padding: 0 40px; overflow: hidden; background: #d5f5df; }
   .row.bcc.open { overflow: visible; }
   .chip { padding: 8px 26px; border: 2px solid #747775; border-radius: 40px; background: #fff; }
+  .row.missing { background: #fce8e6; }
+  .missing i { width: 420px; height: 52px; border: 4px dashed #d92d20; border-radius: 40px; }
   .bcc .chip { border-color: #188038; background: #188038; color: #fff; font-weight: 700; }
   .text { height: 150px; padding: 30px 40px; }
   .send { display: inline-block; margin: 0 40px 34px; padding: 16px 44px; border-radius: 40px; background: #0b57d0; color: #fff; font-weight: 600; }
@@ -33,47 +36,49 @@
   #end p { display: inline-block; margin: 34px 0 0; padding: 12px 40px 16px; border-radius: 16px; background: #0a1230; font-size: 56px; font-weight: 700; }
   #end footer { position: absolute; inset: auto 0 50px; font-size: 26px; opacity: 0.8; }
 </style>
-<div class="layer" id="ribbons"></div>
 <div class="layer" id="sent"><div class="stage"></div></div>
 <div class="layer" id="rule"><div class="stage"><iframe></iframe></div></div>
 <div class="layer" id="write"><div class="stage"></div></div>
 <div class="layer" id="end"></div>
-<div class="layer" id="word"></div>
-<div class="layer" id="tag"><span></span></div>
+<div class="layer" id="points"></div>
+<div class="layer" id="title"></div>
+<div class="layer" id="band"><b></b><span></span></div>
 <script>
   // The soundtrack (music.py) runs at 120 BPM: one beat is 0.5 s, and every cut or click falls on a beat.
-  const INK = '#0a1230', BLUE = '#0b57d0', GREEN = '#188038', RED = '#d92d20', MINT = '#7ce8a1', SKY = '#a9cbff';
+  const INK = '#0a1230', BLUE = '#0b57d0', GREEN = '#188038', RED = '#c5221f', MINT = '#7ce8a1', SKY = '#a9cbff';
   const $ = (selector, root = document) => root.querySelector(selector);
   const TEXT = {
     en: {
-      // [start, end, text, background, colour, shake]
-      words: [[1.5, 2, 'Sent!', GREEN], [2, 2.5, 'Wait.', RED], [2.5, 3, 'The Bcc!', INK, '#ff6b5e', 1], [3, 3.5, 'Forgotten.', RED, '#fff', 1], [3.5, 3.84, 'Again.', INK, '#ff6b5e', 2],
-        [4, 4.5, 'One rule.', BLUE], [4.5, 5, 'That’s it.', MINT, INK], [8, 8.5, 'Now, write.', INK, MINT],
-        [12, 13, 'New messages.', BLUE], [13, 14, 'Replies.', MINT, INK], [14, 15, 'Several Bccs.', INK, SKY], [15, 16, 'Zero tracking.', GREEN]],
-      tags: [[5.25, 6, 'You write from…'], [6, 6.95, 'Copy to…'], [7.1, 7.9, 'Done.'], [8.75, 9.9, 'Pick the From address'], [10.1, 11.2, 'The Bcc adds itself']],
-      team: 'team@example.com', me: 'me@example.com', labels: ['New message', 'To', 'Send'],
+      // [start, end, sentence, background]
+      titles: [[0, 4, 'Always need the same person in Bcc?', BLUE], [7.5, 10, 'Sent… without the Bcc.', RED], [10, 12, 'Create a rule, just once.', BLUE], [20, 22, 'Then write as usual.', BLUE]],
+      // [start, end, step, caption]
+      bands: [[4, 7.5, '', 'It’s so easy to forget…'], [12, 14.75, '1', 'The address you write from'], [14.75, 17.25, '2', 'The person to copy'], [17.25, 20, '3', 'Save. That’s all!'],
+        [22, 26.25, '', 'Choose the address you write from'], [26.25, 30, '✓', 'The Bcc is added for you']],
+      team: 'team@example.com', me: 'me@example.com', copy: 'alex@example.com', labels: ['New message', 'To', 'Send'],
       subject: 'Project update', body: 'Hello, here is the latest news…',
+      points: ['New messages and replies', 'Several addresses per rule', 'No server, no tracking'],
       free: 'Free. Open source.', legal: 'Gmail is a trademark of Google LLC. Not affiliated with or endorsed by Google.',
     },
     fr: {
-      words: [[1.5, 2, 'Envoyé\u00a0!', GREEN], [2, 2.5, 'Attends.', RED], [2.5, 3, 'Le Cci\u00a0!', INK, '#ff6b5e', 1], [3, 3.5, 'Oublié.', RED, '#fff', 1], [3.5, 3.84, 'Encore.', INK, '#ff6b5e', 2],
-        [4, 4.5, 'Une règle.', BLUE], [4.5, 5, 'C’est tout.', MINT, INK], [8, 8.5, 'Maintenant, écris.', INK, MINT],
-        [12, 13, 'Nouveaux messages.', BLUE], [13, 14, 'Réponses.', MINT, INK], [14, 15, 'Plusieurs Cci.', INK, SKY], [15, 16, 'Zéro pistage.', GREEN]],
-      tags: [[5.25, 6, 'Tu écris depuis…'], [6, 6.95, 'En copie…'], [7.1, 7.9, 'C’est réglé.'], [8.75, 9.9, 'Choisis l’adresse «\u00a0De\u00a0»'], [10.1, 11.2, 'Le Cci s’ajoute tout seul']],
-      team: 'equipe@example.com', me: 'moi@example.com', labels: ['Nouveau message', 'À', 'Envoyer'],
+      titles: [[0, 4, 'Toujours la même personne à mettre en copie cachée\u00a0?', BLUE], [7.5, 10, 'Envoyé… sans la copie.', RED], [10, 12, 'Crée une règle, une\u00a0seule\u00a0fois.', BLUE], [20, 22, 'Ensuite, écris normalement.', BLUE]],
+      bands: [[4, 7.5, '', 'C’est si facile d’oublier…'], [12, 14.75, '1', 'L’adresse depuis laquelle tu écris'], [14.75, 17.25, '2', 'La personne à mettre en copie'], [17.25, 20, '3', 'Enregistre. C’est tout\u00a0!'],
+        [22, 26.25, '', 'Choisis l’adresse depuis laquelle tu écris'], [26.25, 30, '✓', 'La copie cachée s’ajoute toute seule']],
+      team: 'equipe@example.com', me: 'moi@example.com', copy: 'camille@example.com', labels: ['Nouveau message', 'À', 'Envoyer'],
       subject: 'Avancement du projet', body: 'Bonjour, voici les dernières nouvelles…',
+      points: ['Nouveaux messages et réponses', 'Plusieurs adresses par règle', 'Ni serveur, ni pistage'],
       free: 'Gratuite. Open source.', legal: 'Gmail est une marque de Google LLC. Extension ni affiliée à Google ni approuvée par Google.',
     },
   };
-  const COPY = 'archive@example.com';
-  const SCENES = [[0, 1.5, INK], [5, 8, INK], [8.5, 12, BLUE], [16, 21, BLUE]];
   const ICON = '<svg width="100%" viewBox="14 14 100 100"><rect x="16" y="26" width="96" height="70" rx="11" fill="#0b57d0"/><path d="M25 38l39 30 39-30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="90" cy="86" r="22" fill="#188038" stroke="#fff" stroke-width="5"/><path d="M90 75v22M79 86h22" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/></svg>';
-  const CURSOR = '<svg class="cursor" width="66" height="88" viewBox="0 0 18 24"><path d="M1 1v18l4.6-4.4 3 7 3.2-1.4-3-6.8H15z" fill="#111" stroke="#fff" stroke-width="1.4"/></svg>';
+  const CHECK = '<svg width="100" height="100" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#7ce8a1"/><path d="M6.5 12.5l3.7 3.7 7.3-8" fill="none" stroke="#0a1230" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CURSOR = '<div class="click"></div><svg class="cursor" width="66" height="88" viewBox="0 0 18 24"><path d="M1 1v18l4.6-4.4 3 7 3.2-1.4-3-6.8H15z" fill="#111" stroke="#fff" stroke-width="1.4"/></svg>';
 
   const clamp = (x) => Math.min(1, Math.max(0, x));
   const linear = (t, start, length) => clamp((t - start) / length);
   /** Starts at full speed and settles: the basis of every hit. */
   const snap = (t, start, length) => { const x = linear(t, start, length); return x === 1 ? 1 : 1 - 2 ** (-10 * x); };
+  /** Starts and stops gently: used for the camera and the cursor. */
+  const smooth = (t, start, length) => { const x = linear(t, start, length); return x * x * x * (x * (6 * x - 15) + 10); };
   /** Goes past the target, then comes back. */
   const bounce = (t, start, length) => { const x = linear(t, start, length) - 1; return 1 + 2.9 * x ** 3 + 1.9 * x ** 2; };
   const between = (t, start, end) => t >= start && t < end;
@@ -93,15 +98,16 @@
     const compose = (from) => `<div class="card"><div class="title">${title}</div>
       <div class="row"><b>${messages.fromLabel}</b><span class="from">${from}</span></div>
       <div class="row"><b>${to}</b><span class="chip">client@example.com</span></div>
-      <div class="row bcc"><b>${messages.bccLabel}</b><span class="chip">${COPY}</span></div>
+      <div class="row bcc"><b>${messages.bccLabel}</b><span class="chip">${text.copy}</span></div>
       <div class="row">${text.subject}</div><div class="text">${text.body}</div><span class="send">${send}</span>
       <div class="menu"><div>${text.me}</div><div class="team">${text.team}</div></div></div>`;
     $('#sent .stage').innerHTML = compose(text.team) + CURSOR;
-    $('#sent .bcc').remove();
+    $('#sent .bcc').className = 'row bcc missing';
+    $('#sent .bcc .chip').outerHTML = '<i></i>';
     $('#sent .menu').remove();
     $('#write .stage').innerHTML = compose(text.me) + '<div class="burst"></div>' + CURSOR;
     $('#rule .stage').insertAdjacentHTML('beforeend', CURSOR);
-    $('#ribbons').innerHTML = Array.from({ length: 6 }, (_, i) => `<div style="top:${i * 215 - 90}px"></div>`).join('');
+    $('#points').innerHTML = text.points.map((point, i) => `<div class="point" style="top:${250 + i * 210}px">${CHECK}${point}</div>`).join('');
     $('#end').innerHTML = `<div class="rings"></div><div class="tile">${ICON}</div><h1>${messages.extensionName}</h1><br><p>${text.free}</p><footer>${text.legal}</footer>`;
     const frame = $('iframe');
     await new Promise((resolve) => {
@@ -126,153 +132,148 @@
   };
 
   /** Interpolates [time, duration, ...values] keys, each move starting at `time`. */
-  function follow(t, keys, ease = snap) {
+  function follow(t, keys) {
     let values = keys[0].slice(2);
     for (const [time, length, ...target] of keys.slice(1)) {
-      const p = ease(t, time, length);
+      const p = smooth(t, time, length);
       values = values.map((value, i) => value + (target[i] - value) * p);
     }
     return values;
   }
 
-  /** Camera keys are [time, duration, x, y, zoom, tilt]: x and y end up in the centre of the screen. */
-  function camera(stage, t, keys) {
-    const [x, y, zoom, tilt] = follow(t, keys);
-    const [px, py, pz] = follow(t - 1 / 60, keys);
-    const speed = Math.hypot((x - px) * zoom, (y - py) * zoom) + Math.abs(zoom - pz) * 500;
-    stage.style.transform = `translate(960px, 540px) rotate(${tilt + 0.9 * Math.sin(t * 2.6)}deg) scale(${zoom * (1 + 0.02 * beatPulse(t) + 0.02 * Math.sin(t * 1.9))}) translate(${-x + 14 * Math.sin(t * 2.1)}px, ${-y + 9 * Math.cos(t * 2.7)}px)`;
-    stage.style.filter = speed > 25 ? `blur(${Math.min(9, speed / 22)}px)` : '';
+  /** Camera keys are [time, duration, x, y, zoom]: x and y end up in the middle of the area above the band. */
+  function camera(stage, t, keys, enter) {
+    const [x, y, zoom] = follow(t, keys);
+    const arrival = (1 - snap(t, enter, 0.5)) * 900;
+    stage.style.transform = `translate(960px, ${465 + arrival}px) scale(${zoom * (1 + 0.006 * beatPulse(t))}) translate(${-x}px, ${-y}px)`;
   }
 
   function cursor(scene, t, keys, clicks) {
-    const element = $('.cursor', scene);
-    const [x, y] = follow(t, keys, (now, start, length) => { const p = linear(now, start, length); return p * p * (3 - 2 * p); });
-    const press = Math.max(...clicks.map((click) => 1 - clamp(Math.abs(t - click) / 0.09)));
-    element.style.transform = `translate(${x - 6}px, ${y - 4}px) scale(${1 - 0.3 * press})`;
+    const [x, y] = follow(t, keys);
+    const press = Math.max(...clicks.map((click) => 1 - clamp(Math.abs(t - click) / 0.12)));
+    $('.cursor', scene).style.transform = `translate(${x - 6}px, ${y - 4}px) scale(${1 - 0.25 * press})`;
+    const click = clicks.find((time) => between(t, time, time + 0.5));
+    const size = click === undefined ? 0 : 170 * snap(t, click, 0.5);
+    $('.click', scene).style.cssText = `position:absolute;left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;border:7px solid #f9ab00;border-radius:50%;opacity:${click === undefined ? 0 : 1 - linear(t, click, 0.5)}`;
   }
 
+  const pressed = (t, click) => `scale(${1 - 0.1 * (1 - clamp(Math.abs(t - click) / 0.12))})`;
+  const fly = (t, start) => { const p = linear(t, start, 0.45) ** 2; return `translate(${p * 1700}px, ${p * -1100}px) rotate(${p * 20}deg)`; };
+
   function burst(root, t, start, [x, y], colours, count) {
+    if (!between(t, start, start + 1)) { root.innerHTML = ''; return; }
     const age = t - start;
-    if (age < 0 || age > 0.9) { root.innerHTML = ''; return; }
-    const p = snap(t, start, 0.9);
-    root.innerHTML = [0, 0.08].map((delay, i) => {
-      const size = 1100 * snap(t, start + delay, 0.7);
-      return `<div class="ring" style="left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;color:${colours[i]};opacity:${1 - linear(t, start + delay, 0.5)}"></div>`;
-    }).join('') + Array.from({ length: count }, (_, i) => {
+    const p = snap(t, start, 1);
+    root.innerHTML = Array.from({ length: count }, (_, i) => {
       const angle = random(i + 1) * Math.PI * 2;
-      const distance = (220 + 420 * random(i + 50)) * p;
-      return `<div class="dot" style="left:${x + Math.cos(angle) * distance}px;top:${y + Math.sin(angle) * distance * 0.7 + 180 * age * age}px;background:${colours[i % colours.length]};transform:scale(${1.4 * (1 - linear(t, start + 0.2, 0.7))})"></div>`;
+      const distance = (260 + 380 * random(i + 50)) * p;
+      return `<div class="dot" style="left:${x + Math.cos(angle) * distance}px;top:${y + Math.sin(angle) * distance * 0.6 + 200 * age * age}px;background:${colours[i % colours.length]};transform:scale(${1.3 * (1 - linear(t, start + 0.25, 0.7))})"></div>`;
     }).join('');
   }
 
-  function word(t) {
-    const layer = $('#word');
-    const current = text.words.find(([start, end]) => between(t, start, end));
+  /** Full-screen sentence: the words pop in one after the other, then stay long enough to be read. */
+  function title(t) {
+    const layer = $('#title');
+    const current = text.titles.find(([start, end]) => between(t, start, end));
     show(layer, current);
     if (!current) return null;
-    const [start, end, content, background, colour = '#fff', shake = 0] = current;
-    if (layer.textContent !== content) {
-      layer.innerHTML = `<span>${content}</span>`;
-      layer.style.fontSize = '400px';
-      layer.style.fontSize = `${Math.min(400, (400 * 1640) / layer.firstChild.offsetWidth)}px`;
+    const [start, , sentence, background] = current;
+    if (layer.dataset.sentence !== sentence) {
+      layer.dataset.sentence = sentence;
+      layer.innerHTML = `<div>${sentence.split(' ').map((word) => `<span>${word}</span>`).join(' ')}</div>`;
     }
-    const age = t - start;
-    const hit = snap(t, start, 0.28);
-    const jitter = shake * 16 * Math.exp(-age * 4);
-    const x = jitter * (random(Math.floor(t * 60)) - 0.5) * 2;
-    const y = jitter * (random(Math.floor(t * 60) + 99) - 0.5) * 2;
-    const leave = end - start > 0.6 ? linear(t, end - 0.12, 0.12) ** 2 : 0;
-    layer.style.color = colour;
-    layer.firstChild.style.transform = `translate(${x - leave * 2100}px, ${y}px) rotate(${(1 - hit) * -7}deg) scale(${2.4 - 1.4 * hit + 0.07 * age + (age > 0.45 ? 0.04 * beatPulse(t) : 0)})`;
-    layer.firstChild.style.filter = age < 0.07 ? `blur(${10 * (1 - age / 0.07)}px)` : '';
-    return { content, background, colour };
-  }
-
-  function ribbons(t, current) {
-    show($('#ribbons'), current);
-    if (!current) return;
-    document.querySelectorAll('#ribbons div').forEach((ribbon, i) => {
-      ribbon.textContent = `${current.content} `.repeat(9);
-      ribbon.style.color = current.colour;
-      ribbon.style.opacity = 0.13;
-      ribbon.style.transform = `translateX(${-600 + (i % 2 ? 1 : -1) * 520 * (t % 4 - 2) * 0.5}px)`;
+    layer.querySelectorAll('span').forEach((word, i) => {
+      const at = start + i * 0.09;
+      word.style.opacity = linear(t, at, 0.08);
+      word.style.transform = `translateY(${(1 - snap(t, at, 0.4)) * 90}px) scale(${1.25 - 0.25 * snap(t, at, 0.4)})`;
     });
+    layer.firstChild.style.transform = `scale(${1 + 0.012 * (t - start) + 0.01 * beatPulse(t)})`;
+    return background;
   }
 
-  window.DURATION = 20;
+  window.DURATION = 39;
   window.seek = (t) => {
-    const current = word(t);
-    ribbons(t, current);
-    const scene = SCENES.find(([start, end]) => between(t, start, end));
-    document.body.style.background = current?.background ?? scene?.[2] ?? INK;
+    document.body.style.background = title(t) ?? (between(t, 30, 34) ? GREEN : t < 7.5 ? INK : '#dbe7ff');
 
-    // 1. The message is sent on beat 3 (1 s).
+    // 1. The problem: the message leaves without the Bcc (click at 7 s).
     const sent = $('#sent');
-    show(sent, between(t, 0, 1.5));
-    if (between(t, 0, 1.5)) {
-      camera($('.stage', sent), t, [[0, 0, 960, 1500, 0.7, -14], [0, 0.5, 960, 540, 1.05, -3], [0.5, 0.45, at.sentButton[0] + 130, at.sentButton[1] - 40, 2.5, 2]]);
-      cursor(sent, t, [[0, 0, 1500, 1000], [0.35, 0.5, ...at.sentButton]], [1]);
-      const flight = linear(t, 1.08, 0.35) ** 2;
-      $('.card', sent).style.transform = `translate(${flight * 1500}px, ${flight * -1100}px) rotate(${flight * 25}deg)`;
-      $('.send', sent).style.transform = `scale(${1 - 0.12 * (1 - clamp(Math.abs(t - 1) / 0.09))})`;
+    show(sent, between(t, 4, 7.5));
+    if (between(t, 4, 7.5)) {
+      camera($('.stage', sent), t, [[4, 0, 960, 520, 1.2]], 4);
+      cursor(sent, t, [[4, 0, 1450, 760], [5.8, 1, ...at.sentButton]], [7]);
+      $('.missing i', sent).style.transform = `scale(${1 + 0.05 * beatPulse(t)})`;
+      $('.send', sent).style.transform = pressed(t, 7);
+      $('.card', sent).style.transform = fly(t, 7.08);
     }
 
-    // 2. The rule is created in the extension.
+    // 2. The rule, in the extension's real editor (click at 18 s).
     const rule = $('#rule');
-    show(rule, between(t, 5, 8));
-    if (between(t, 5, 8)) {
-      camera($('.stage', rule), t, [[5, 0, 960, -700, 0.8, 12], [5, 0.3, 960, 540, 1.1, -2], [5.22, 0.35, at.ruleFrom[0], at.ruleFrom[1] + 20, 1.9, -3], [5.9, 0.35, at.ruleBcc[0], at.ruleBcc[1] + 20, 1.9, 3], [6.68, 0.35, at.save[0] - 90, at.save[1], 2.3, -2], [7.1, 0.4, 960, 560, 1.35, 0], [7.88, 0.4, 960, 2600, 1.35, 0]]);
-      cursor(rule, t, [[5, 0, 1800, 1100], [6.6, 0.35, ...at.save]], [7]);
-      $('[name="from"]', popup).value = typed(text.team, t, 5.3, 5.75);
-      $('[name="bcc"]', popup).value = typed(COPY, t, 6.05, 6.6);
-      $('#status', popup).textContent = t >= 7.03 ? messages.statusSaved : '';
-      $('.primary', popup).style.transform = `scale(${1 - 0.12 * (1 - clamp(Math.abs(t - 7) / 0.09))})`;
+    show(rule, between(t, 12, 20));
+    if (between(t, 12, 20)) {
+      camera($('.stage', rule), t, [[12, 0, 960, 538, 1.3], [12.6, 0.8, 960, 545, 1.55], [18.3, 0.8, 960, 538, 1.4]], 12);
+      cursor(rule, t, [[12, 0, 1500, 960], [16.9, 0.9, ...at.save]], [18]);
+      const from = $('[name="from"]', popup), bcc = $('[name="bcc"]', popup);
+      from.value = typed(text.team, t, 13, 14.25);
+      bcc.value = typed(text.copy, t, 15.25, 16.75);
+      from.style.outline = between(t, 12.6, 14.75) ? '3px solid #0b57d0' : '';
+      bcc.style.outline = between(t, 14.75, 17.25) ? '3px solid #0b57d0' : '';
+      $('.primary', popup).style.transform = pressed(t, 18);
+      $('#status', popup).textContent = t >= 18.05 ? messages.statusSaved : '';
     }
 
-    // 3. The Bcc follows the From address.
+    // 3. The Bcc follows the From address (clicks at 24, 25.5 and 29.5 s).
     const write = $('#write');
-    show(write, between(t, 8.5, 12));
-    if (between(t, 8.5, 12)) {
-      camera($('.stage', write), t, [[8.5, 0, 2900, 540, 1, 10], [8.5, 0.35, at.from[0] + 230, at.from[1] + 70, 1.9, -2], [9.78, 0.35, at.chip[0] + 130, at.chip[1] + 20, 2.3, 3], [10.8, 0.4, 960, 540, 1.15, 0], [11.6, 0.4, 960, 540, 1, 0]]);
-      cursor(write, t, [[8.5, 0, 1500, 900], [8.6, 0.35, ...at.from], [9.12, 0.3, ...at.team], [9.7, 0.4, 1300, 900], [11.1, 0.35, ...at.send]], [9, 9.5, 11.5]);
-      const open = between(t, 9.02, 9.52);
-      show($('.menu', write), open);
-      $('.menu', write).style.transform = `scale(${open ? bounce(t, 9, 0.2) : 1})`;
-      $('.team', write).classList.toggle('on', t > 9.3);
-      $('.from', write).textContent = t >= 9.52 ? text.team : text.me;
+    show(write, between(t, 22, 30));
+    if (between(t, 22, 30)) {
+      camera($('.stage', write), t, [[22, 0, 960, 500, 1.2], [22.8, 0.8, 960, 455, 1.45], [28.4, 0.8, 960, 520, 1.2]], 22);
+      cursor(write, t, [[22, 0, 1450, 800], [22.9, 0.9, ...at.from], [24.6, 0.7, ...at.team], [25.8, 0.6, 1250, 760], [28.5, 0.8, ...at.send]], [24, 25.5, 29.5]);
+      show($('.menu', write), between(t, 24.03, 25.55));
+      $('.menu', write).style.transform = `scale(${bounce(t, 24, 0.3)})`;
+      $('.team', write).classList.toggle('on', t > 25);
+      $('.from', write).textContent = t >= 25.55 ? text.team : text.me;
+      $('.from', write).style.fontWeight = t >= 25.55 ? 700 : 400;
       const row = $('.bcc', write);
-      row.style.height = `${84 * snap(t, 9.85, 0.25)}px`;
-      row.style.borderBottomWidth = t > 9.85 ? '2px' : '0';
-      row.classList.toggle('open', t > 10);
-      $('.chip', row).style.transform = `scale(${t < 10 ? 0 : bounce(t, 10, 0.32) + 0.05 * beatPulse(t)})`;
-      burst($('.burst', write), t, 10, at.chip, [MINT, '#ffffff', '#ffd84d'], 34);
-      $('.text', write).textContent = typed(text.body, t, 10.95, 11.35);
-      const flight = linear(t, 11.58, 0.38) ** 2;
-      $('.card', write).style.transform = `translate(${flight * 1700}px, ${flight * -1100}px) rotate(${flight * 25}deg)`;
+      row.style.height = `${84 * smooth(t, 26.1, 0.4)}px`;
+      row.style.borderBottomWidth = t > 26.1 ? '2px' : '0';
+      row.classList.toggle('open', t > 26.45);
+      $('.chip', row).style.transform = `scale(${t < 26.5 ? 0 : bounce(t, 26.5, 0.45) + 0.03 * beatPulse(t)})`;
+      burst($('.burst', write), t, 26.5, at.chip, [MINT, GREEN, '#ffd84d'], 30);
+      $('.send', write).style.transform = pressed(t, 29.5);
+      $('.card', write).style.transform = fly(t, 29.56);
     }
 
-    // 4. Captions over the demonstration.
-    const tag = text.tags.find(([start, end]) => between(t, start, end));
-    show($('#tag'), tag);
-    if (tag) {
-      $('#tag span').textContent = tag[2];
-      $('#tag span').style.background = between(t, 7.1, 8) || t > 10 ? GREEN : t < 8 ? BLUE : INK;
-      $('#tag span').style.transform = `translateY(${(1 - snap(t, tag[0], 0.25)) * 240}px) scale(${1 + 0.03 * beatPulse(t)})`;
+    // 4. Captions, always in the same place and never over the demonstration.
+    const caption = text.bands.find(([start, end]) => between(t, start, end));
+    show($('#band'), caption);
+    if (caption) {
+      const [start, , step, content] = caption;
+      $('#band b').textContent = step;
+      $('#band span').textContent = content;
+      $('#band b').style.transform = `scale(${bounce(t, start, 0.45)})`;
+      $('#band span').style.transform = `translateY(${(1 - snap(t, start, 0.4)) * 60}px)`;
+      $('#band').style.background = step === '✓' ? GREEN : t < 7.5 ? RED : INK;
     }
 
-    // 5. End card.
+    // 5. Key points: they stay on screen together.
+    show($('#points'), between(t, 30, 34));
+    document.querySelectorAll('.point').forEach((point, i) => {
+      point.style.opacity = linear(t, 30 + i, 0.1);
+      point.style.transform = `translateX(${(1 - snap(t, 30 + i, 0.5)) * -260}px)`;
+    });
+
+    // 6. End card.
     const end = $('#end');
-    show(end, t >= 16);
-    if (t >= 16) {
-      $('.rings', end).innerHTML = [16, 16.5, 17, 17.5, 18].map((start) => {
-        const size = 2300 * snap(t, start, 1.4);
-        return `<div class="ring" style="left:${960 - size / 2}px;top:${300 - size / 2}px;width:${size}px;height:${size}px;color:${SKY};opacity:${0.5 * (1 - linear(t, start, 1))}"></div>`;
+    show(end, t >= 34);
+    if (t >= 34) {
+      $('.rings', end).innerHTML = [34, 35, 36].map((start) => {
+        const size = 2300 * snap(t, start, 2);
+        return `<div class="ring" style="left:${960 - size / 2}px;top:${300 - size / 2}px;width:${size}px;height:${size}px;color:${SKY};opacity:${0.45 * (1 - linear(t, start, 1.6))}"></div>`;
       }).join('');
-      $('.tile', end).style.transform = `translateY(${(1 - snap(t, 16, 0.3)) * -700}px) scale(${bounce(t, 16.05, 0.4) + (t < 18.4 ? 0.07 * beatPulse(t) : 0)}) rotate(${(1 - bounce(t, 16, 0.6)) * -40}deg)`;
-      const title = $('h1', end);
-      title.style.transform = `scale(${2 - snap(t, 16.5, 0.3)})`;
-      title.style.opacity = linear(t, 16.5, 0.06);
-      $('p', end).style.transform = `translateY(${(1 - snap(t, 17, 0.3)) * 500}px) scale(${1 + 0.12 * (between(t, 18, 20) ? Math.exp(-(t - 18) * 7) : 0)})`;
+      $('.tile', end).style.transform = `scale(${bounce(t, 34, 0.6) + (t < 36.4 ? 0.04 * beatPulse(t) : 0)})`;
+      $('h1', end).style.opacity = linear(t, 34.5, 0.15);
+      $('h1', end).style.transform = `translateY(${(1 - snap(t, 34.5, 0.5)) * 80}px)`;
+      $('p', end).style.opacity = linear(t, 35, 0.15);
+      $('p', end).style.transform = `translateY(${(1 - snap(t, 35, 0.5)) * 80}px)`;
     }
   };
 </script>
