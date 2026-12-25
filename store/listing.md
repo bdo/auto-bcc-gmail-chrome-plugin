@@ -70,6 +70,19 @@ https://github.com/bdo/auto-bcc-gmail-chrome-plugin
 Gmail est une marque de Google LLC. Cette extension n'est ni affiliée à Google ni approuvée par Google.
 ```
 
+## Promotional videos
+
+The store only accepts YouTube links, one per language. Upload `video/promo-en.mp4` and
+`video/promo-fr.mp4` to YouTube (public or unlisted), then paste each link in the listing.
+
+| | English | Français |
+|---|---|---|
+| Title | Auto Bcc Rules for Gmail™ – never forget a Bcc again | Règles Auto Bcc pour Gmail™ – n'oublie plus jamais un Cci |
+| Description | Chrome extension that adds Bcc addresses automatically, based on the address you send from. Free and open source: https://github.com/bdo/auto-bcc-gmail-chrome-plugin | Extension Chrome qui ajoute les adresses en Cci automatiquement, selon l'adresse d'expédition. Gratuite et open source : https://github.com/bdo/auto-bcc-gmail-chrome-plugin |
+
+To change them, edit `video/video.html` and run `node store/video/render.js en` (or `fr`). The music is
+synthesized by `video/music.py`, so there are no third-party rights.
+
 ## Privacy practices
 
 **Single purpose**

@@ -32,7 +32,8 @@ There are no dependencies. You need Node.js 22 or later for the tests.
 - `src/rules.js` holds the rules and address parsing, `src/options.*` the rules editor.
 - `src/content.js` is the Gmail integration. Selectors that depend on Gmail's page are grouped in
   `SELECTORS`: check them first if a Gmail update breaks the extension.
-- `store/` holds the Chrome Web Store listing.
+- `store/` holds the Chrome Web Store listing and the promotional videos
+  ([English](store/video/promo-en.mp4), [French](store/video/promo-fr.mp4)).
 
 To add a language, copy `_locales/en/messages.json` to `_locales/<code>/` and translate the `message`
 fields. The tests check that nothing is missing.

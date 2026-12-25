@@ -1,0 +1,167 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #e8f0fe; color: #1f1f1f; font-family: system-ui, sans-serif; }
+  .scene, .caption { position: absolute; inset: 0; opacity: 0; }
+  .caption { top: 90px; text-align: center; font-size: 84px; font-weight: 700; letter-spacing: -1.5px; }
+  .caption small { display: block; margin-top: 14px; font-size: 40px; font-weight: 400; letter-spacing: 0; color: #444; }
+  .card { position: absolute; left: 360px; top: 330px; width: 1200px; background: #fff; border-radius: 24px; box-shadow: 0 20px 70px #0b57d033; font-size: 34px; }
+  .title { padding: 22px 40px; border-radius: 24px 24px 0 0; background: #f2f6fc; font-weight: 600; }
+  .row { display: flex; align-items: center; gap: 28px; height: 84px; margin: 0 40px; border-bottom: 2px solid #e4e4e4; overflow: hidden; }
+  .row b { width: 100px; font-weight: 400; color: #666; }
+  .row.bcc { margin: 0; padding: 0 40px; }
+  .chip { padding: 8px 26px; border: 2px solid #747775; border-radius: 40px; }
+  .good { background: #e6f4ea; }
+  .good .chip { border-color: #188038; background: #fff; color: #0d652d; font-weight: 600; }
+  .missing { background: #fce8e6; }
+  .missing i { width: 420px; height: 52px; border: 3px dashed #d93025; border-radius: 40px; }
+  .text { height: 170px; padding: 30px 40px; }
+  .send { display: inline-block; margin: 0 40px 34px; padding: 16px 44px; border-radius: 40px; background: #0b57d0; color: #fff; font-weight: 600; }
+  .menu { position: absolute; left: 150px; top: 158px; padding: 12px 0; border-radius: 12px; background: #fff; box-shadow: 0 8px 40px #0004; opacity: 0; }
+  .menu div { padding: 16px 40px; }
+  iframe { position: absolute; left: 500px; top: 290px; width: 460px; height: 288px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 10px 35px #0b57d033; transform: scale(2); transform-origin: 0 0; }
+  .point { position: absolute; left: 400px; display: flex; align-items: center; gap: 44px; font-size: 64px; font-weight: 600; }
+  .point svg { flex: none; }
+  #end { background: #0b57d0; color: #fff; text-align: center; }
+  #end .tile { width: 260px; height: 260px; margin: 190px auto 50px; padding: 35px; border-radius: 56px; background: #fff; }
+  #end h1 { margin: 0; font-size: 92px; letter-spacing: -1.5px; }
+  #end p { margin: 22px 0 0; font-size: 46px; }
+  #end footer { position: absolute; inset: auto 0 60px; font-size: 26px; opacity: 0.8; }
+  #cursor { position: absolute; left: 0; top: 0; opacity: 0; filter: drop-shadow(0 3px 5px #0005); }
+</style>
+<div class="caption" id="c1"></div>
+<div class="caption" id="c2"></div>
+<div class="caption" id="c3"></div>
+<div class="caption" id="c4"></div>
+<div class="scene" id="forgot"></div>
+<div class="scene" id="rule"><iframe></iframe></div>
+<div class="scene" id="write"></div>
+<div class="scene" id="points"></div>
+<div class="scene" id="end"></div>
+<svg id="cursor" width="54" height="72" viewBox="0 0 18 24"><path d="M1 1v18l4.6-4.4 3 7 3.2-1.4-3-6.8H15z" fill="#111" stroke="#fff" stroke-width="1.4" /></svg>
+<script>
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const TEXT = {
+    en: {
+      captions: ['You hit Send…', '…and forgot the Bcc. Again.', 'Set the rule once.', 'Then write as usual.<small>Pick the From address. The Bcc follows.</small>'],
+      team: 'team@example.com', me: 'me@example.com',
+      labels: ['New message', 'To', 'Send'],
+      subject: 'Project update', body: 'Hello, here is the latest news on the project…',
+      points: ['New messages and replies', 'Several Bcc addresses per rule', 'No server, no tracking, no account'],
+      free: 'Free and open source', legal: 'Gmail is a trademark of Google LLC. Not affiliated with or endorsed by Google.',
+    },
+    fr: {
+      captions: ['Tu cliques sur Envoyer…', '…et tu as encore oublié le Cci.', 'Crée la règle une seule fois.', 'Puis écris comme d’habitude.<small>Choisis l’adresse «\u00a0De\u00a0», le Cci suit.</small>'],
+      team: 'equipe@example.com', me: 'moi@example.com',
+      labels: ['Nouveau message', 'À', 'Envoyer'],
+      subject: 'Avancement du projet', body: 'Bonjour, voici les dernières nouvelles du projet…',
+      points: ['Nouveaux messages et réponses', 'Plusieurs adresses en Cci par règle', 'Ni serveur, ni pistage, ni compte'],
+      free: 'Gratuite et open source', legal: 'Gmail est une marque de Google LLC. Extension ni affiliée à Google ni approuvée par Google.',
+    },
+  };
+  const COPY = 'archive@example.com';
+  const ICON = '<svg width="100%" viewBox="14 14 100 100"><rect x="16" y="26" width="96" height="70" rx="11" fill="#0b57d0"/><path d="M25 38l39 30 39-30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="90" cy="86" r="22" fill="#188038" stroke="#fff" stroke-width="5"/><path d="M90 75v22M79 86h22" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/></svg>';
+  const CHECK = '<svg width="92" height="92" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#188038"/><path d="M6.5 12.5l3.7 3.7 7.3-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /** Progress from 0 to 1 between two times, eased. */
+  const ramp = (t, start, end) => {
+    const x = Math.min(1, Math.max(0, (t - start) / (end - start)));
+    return x * x * (3 - 2 * x);
+  };
+  const during = (t, start, end, fade = 0.35) => ramp(t, start, start + fade) * (1 - ramp(t, end - fade, end));
+  const typed = (text, t, start, end) => text.slice(0, Math.round(text.length * Math.min(1, Math.max(0, (t - start) / (end - start)))));
+
+  let text, messages, popup;
+
+  /** `locale` is messages.json, `css` is options.css: the video shows the extension's real rules editor. */
+  window.setup = async (lang, locale, css) => {
+    document.documentElement.lang = lang;
+    text = TEXT[lang];
+    messages = Object.fromEntries(Object.entries(locale).map(([key, { message }]) => [key, message]));
+    text.captions.forEach((caption, i) => { $(`#c${i + 1}`).innerHTML = caption; });
+    const [title, to, send] = text.labels;
+    const compose = (from, bcc) => `<div class="card"><div class="title">${title}</div>
+      <div class="row"><b>${messages.fromLabel}</b><span class="from">${from}</span></div>
+      <div class="row"><b>${to}</b><span class="chip">client@example.com</span></div>
+      <div class="row bcc ${bcc ? 'good' : 'missing'}"><b>${messages.bccLabel}</b>${bcc ? `<span class="chip">${bcc}</span>` : '<i></i>'}</div>
+      <div class="row">${text.subject}</div><div class="text">${text.body}</div><span class="send">${send}</span>
+      <div class="menu"><div>${text.me}</div><div>${text.team}</div></div></div>`;
+    $('#forgot').innerHTML = compose(text.team);
+    $('#write').innerHTML = compose(text.me, COPY);
+    $('#points').innerHTML = text.points.map((point, i) => `<div class="point" style="top:${290 + i * 190}px">${CHECK}${point}</div>`).join('');
+    $('#end').innerHTML = `<div class="tile">${ICON}</div><h1>${messages.extensionName}</h1><p>${text.free}</p><footer>${text.legal}</footer>`;
+    const frame = $('iframe');
+    await new Promise((resolve) => {
+      frame.onload = resolve;
+      frame.srcdoc = `<!doctype html><style>${css}</style><body><h1>${messages.extensionName}</h1><p>${messages.optionsIntro}</p>
+        <fieldset class="rule"><label><span>${messages.fromLabel}</span><input name="from" placeholder="${messages.fromPlaceholder}"></label>
+        <label><span>${messages.bccLabel}</span><input name="bcc" placeholder="${messages.bccPlaceholder}"></label><button class="remove">×</button></fieldset>
+        <div class="actions"><button>${messages.addRule}</button><button class="primary">${messages.save}</button></div><p id="status"></p></body>`;
+    });
+    popup = frame.contentDocument;
+  };
+
+  /** Moves the cursor through [time, x, y] points and shrinks it slightly on each click. */
+  function moveCursor(t, points, clicks) {
+    let [, x, y] = points[0];
+    for (let i = 1; i < points.length; i += 1) {
+      const p = ramp(t, points[i - 1][0], points[i][0]);
+      x += (points[i][1] - points[i - 1][1]) * p;
+      y += (points[i][2] - points[i - 1][2]) * p;
+    }
+    const press = Math.max(...clicks.map((click) => 1 - Math.min(1, Math.abs(t - click) / 0.14)));
+    $('#cursor').style.opacity = during(t, points[0][0], points.at(-1)[0], 0.25);
+    $('#cursor').style.transform = `translate(${x}px, ${y}px) scale(${1 - 0.2 * press})`;
+  }
+
+  window.DURATION = 27.5;
+  window.seek = (t) => {
+    const show = (id, start, end) => { $(id).style.opacity = during(t, start, end); };
+    show('#c1', 0.2, 2.9);
+    show('#c2', 3.3, 5.3);
+    show('#c3', 5.3, 12);
+    show('#c4', 12, 19);
+
+    // 1. The Bcc is forgotten.
+    const flight = ramp(t, 2.6, 3.4);
+    $('#forgot').style.opacity = ramp(t, 0.1, 0.5) * (1 - ramp(t, 3, 3.4));
+    $('#forgot').style.transform = `translate(${flight * 700}px, ${flight * -500}px) scale(${1 - flight * 0.6}) rotate(${flight * 8}deg)`;
+    $('#c2').style.transform = `translateY(${300 + 40 * (1 - ramp(t, 3.3, 3.8))}px)`;
+    $('#c2').style.color = '#b3261e';
+
+    // 2. The rule is created in the extension.
+    show('#rule', 5.3, 12);
+    $('#rule').style.transform = `translateY(${60 * (1 - ramp(t, 5.2, 5.9))}px)`;
+    $('[name="from"]', popup).value = typed(text.team, t, 6.3, 7.4);
+    $('[name="bcc"]', popup).value = typed(COPY, t, 7.8, 9);
+    $('#status', popup).textContent = t > 10.1 ? messages.statusSaved : '';
+
+    // 3. The Bcc follows the From address.
+    const write = $('#write');
+    show('#write', 12, 19);
+    const picked = ramp(t, 14.7, 15.2);
+    $('.from', write).textContent = t > 14.6 ? text.team : text.me;
+    $('.menu', write).style.opacity = ramp(t, 13.5, 13.7) * (1 - ramp(t, 14.6, 14.75));
+    $('.menu div:last-child', write).style.background = t > 14.1 ? '#e8f0fe' : '';
+    $('.bcc', write).style.height = `${84 * picked}px`;
+    $('.bcc .chip', write).style.transform = `scale(${ramp(t, 14.95, 15.3) * (1 + 0.12 * during(t, 15.1, 15.6, 0.25))})`;
+    $('.text', write).textContent = typed(text.body, t, 15.9, 17.7);
+
+    // 4. Key points.
+    $('#points').style.opacity = during(t, 19, 22.9);
+    document.querySelectorAll('.point').forEach((point, i) => {
+      const p = ramp(t, 19.2 + i * 0.55, 19.8 + i * 0.55);
+      point.style.opacity = p;
+      point.style.transform = `translateX(${-80 * (1 - p)}px)`;
+    });
+
+    // 5. End card.
+    $('#end').style.opacity = ramp(t, 22.9, 23.4);
+    $('#end .tile').style.transform = `scale(${0.7 + 0.3 * ramp(t, 23, 23.7)})`;
+
+    if (t < 5) moveCursor(t, [[1, 1500, 1000], [2.3, 470, 945], [3, 470, 945]], [2.55]);
+    else if (t < 12) moveCursor(t, [[9, 1500, 980], [9.8, 1330, 745], [11.6, 1330, 745]], [10.05]);
+    else moveCursor(t, [[12.6, 1500, 900], [13.3, 640, 445], [13.8, 640, 445], [14.3, 680, 610], [15.2, 680, 610]], [13.45, 14.55]);
+  };
+</script>
