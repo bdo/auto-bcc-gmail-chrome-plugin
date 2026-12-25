@@ -1,0 +1,57 @@
+{
+  "languageCode": {
+    "message": "de"
+  },
+  "extensionName": {
+    "message": "Auto-Bcc-Regeln für Gmail™"
+  },
+  "extensionDescription": {
+    "message": "Fügt in Gmail je nach Absenderadresse automatisch Bcc-Adressen hinzu."
+  },
+  "optionsIntro": {
+    "message": "Wenn eine Nachricht von der Adresse unter „Von“ gesendet wird, werden die Bcc-Adressen automatisch hinzugefügt."
+  },
+  "fromLabel": {
+    "message": "Von"
+  },
+  "bccLabel": {
+    "message": "Bcc"
+  },
+  "fromPlaceholder": {
+    "message": "ich@gmail.com"
+  },
+  "bccPlaceholder": {
+    "message": "kopie@gmail.com, andere@gmail.com"
+  },
+  "addRule": {
+    "message": "Regel hinzufügen"
+  },
+  "removeRule": {
+    "message": "Regel löschen"
+  },
+  "save": {
+    "message": "Speichern"
+  },
+  "statusInvalid": {
+    "message": "Korrigiere die rot umrandeten Adressen."
+  },
+  "statusSaved": {
+    "message": "Gespeichert. Neue Nachrichten verwenden diese Regeln."
+  },
+  "statusSaveFailed": {
+    "message": "Speichern fehlgeschlagen: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "addFailed": {
+    "message": "Auto Bcc: $ADDRESSES$ konnte nicht als Bcc hinzugefügt werden. Bitte füge die Adresse manuell hinzu.",
+    "placeholders": {
+      "addresses": {
+        "content": "$1"
+      }
+    }
+  }
+}

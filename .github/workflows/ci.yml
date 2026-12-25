@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test
+      - run: scripts/package.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: chrome-web-store-zip
+          path: dist/*.zip
+          if-no-files-found: error

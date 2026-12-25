@@ -1,0 +1,79 @@
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  box-sizing: border-box;
+  width: 460px;
+  margin: 0;
+  padding: 16px;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+.rule {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 12px 44px 12px 12px;
+  border: 1px solid #8886;
+  border-radius: 8px;
+}
+
+label {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid #8888;
+  border-radius: 6px;
+}
+
+input[aria-invalid='true'] {
+  border-color: #d93025;
+}
+
+button {
+  cursor: pointer;
+}
+
+.remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 8px;
+  border: 0;
+  background: none;
+  font-size: 18px;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+.primary {
+  border-color: #0b57d0;
+  background: #0b57d0;
+  color: #fff;
+}
+
+#status {
+  min-height: 20px;
+  margin: 8px 0 0;
+}

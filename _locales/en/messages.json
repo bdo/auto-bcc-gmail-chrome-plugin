@@ -1,0 +1,57 @@
+{
+  "languageCode": {
+    "message": "en"
+  },
+  "extensionName": {
+    "message": "Auto Bcc Rules for Gmail™"
+  },
+  "extensionDescription": {
+    "message": "Automatically adds Bcc addresses in Gmail based on the From address."
+  },
+  "optionsIntro": {
+    "message": "When a message is sent from the “From” address, the “Bcc” addresses are added automatically."
+  },
+  "fromLabel": {
+    "message": "From"
+  },
+  "bccLabel": {
+    "message": "Bcc"
+  },
+  "fromPlaceholder": {
+    "message": "me@gmail.com"
+  },
+  "bccPlaceholder": {
+    "message": "copy@gmail.com, other@gmail.com"
+  },
+  "addRule": {
+    "message": "Add a rule"
+  },
+  "removeRule": {
+    "message": "Delete rule"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "statusInvalid": {
+    "message": "Fix the addresses outlined in red."
+  },
+  "statusSaved": {
+    "message": "Saved. New messages will use these rules."
+  },
+  "statusSaveFailed": {
+    "message": "Could not save: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "addFailed": {
+    "message": "Auto Bcc: could not add $ADDRESSES$ to Bcc. Please add it manually.",
+    "placeholders": {
+      "addresses": {
+        "content": "$1"
+      }
+    }
+  }
+}

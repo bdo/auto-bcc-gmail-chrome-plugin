@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title data-i18n="extensionName"></title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <h1 data-i18n="extensionName"></h1>
+    <p data-i18n="optionsIntro"></p>
+    <form id="form" novalidate>
+      <div id="rules"></div>
+      <div class="actions">
+        <button type="button" id="add" data-i18n="addRule"></button>
+        <button type="submit" class="primary" data-i18n="save"></button>
+      </div>
+      <p id="status" role="status"></p>
+    </form>
+    <template id="rule">
+      <fieldset class="rule">
+        <label>
+          <span data-i18n="fromLabel"></span>
+          <input name="from" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="fromPlaceholder" />
+        </label>
+        <label>
+          <span data-i18n="bccLabel"></span>
+          <input name="bcc" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="bccPlaceholder" />
+        </label>
+        <button type="button" class="remove" data-i18n-title="removeRule" data-i18n-aria-label="removeRule">×</button>
+      </fieldset>
+    </template>
+    <script src="rules.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

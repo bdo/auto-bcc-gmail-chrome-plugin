@@ -1,0 +1,57 @@
+{
+  "languageCode": {
+    "message": "pt-PT"
+  },
+  "extensionName": {
+    "message": "Regras Auto Bcc para Gmail™"
+  },
+  "extensionDescription": {
+    "message": "Adiciona automaticamente endereços em Bcc no Gmail consoante o endereço do remetente."
+  },
+  "optionsIntro": {
+    "message": "Quando uma mensagem é enviada do endereço «De», os endereços «Bcc» são adicionados automaticamente."
+  },
+  "fromLabel": {
+    "message": "De"
+  },
+  "bccLabel": {
+    "message": "Bcc"
+  },
+  "fromPlaceholder": {
+    "message": "eu@gmail.com"
+  },
+  "bccPlaceholder": {
+    "message": "copia@gmail.com, outro@gmail.com"
+  },
+  "addRule": {
+    "message": "Adicionar uma regra"
+  },
+  "removeRule": {
+    "message": "Eliminar a regra"
+  },
+  "save": {
+    "message": "Guardar"
+  },
+  "statusInvalid": {
+    "message": "Corrija os endereços assinalados a vermelho."
+  },
+  "statusSaved": {
+    "message": "Guardado. As próximas mensagens vão usar estas regras."
+  },
+  "statusSaveFailed": {
+    "message": "Não foi possível guardar: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "addFailed": {
+    "message": "Auto Bcc: não foi possível adicionar $ADDRESSES$ em Bcc. Adicione o endereço manualmente.",
+    "placeholders": {
+      "addresses": {
+        "content": "$1"
+      }
+    }
+  }
+}

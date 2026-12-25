@@ -1,0 +1,57 @@
+{
+  "languageCode": {
+    "message": "es"
+  },
+  "extensionName": {
+    "message": "Reglas Auto Bcc para Gmail™"
+  },
+  "extensionDescription": {
+    "message": "Añade automáticamente direcciones en Cco en Gmail según la dirección del remitente."
+  },
+  "optionsIntro": {
+    "message": "Cuando un mensaje se envía desde la dirección «De», las direcciones «Cco» se añaden automáticamente."
+  },
+  "fromLabel": {
+    "message": "De"
+  },
+  "bccLabel": {
+    "message": "Cco"
+  },
+  "fromPlaceholder": {
+    "message": "yo@gmail.com"
+  },
+  "bccPlaceholder": {
+    "message": "copia@gmail.com, otra@gmail.com"
+  },
+  "addRule": {
+    "message": "Añadir una regla"
+  },
+  "removeRule": {
+    "message": "Eliminar la regla"
+  },
+  "save": {
+    "message": "Guardar"
+  },
+  "statusInvalid": {
+    "message": "Corrige las direcciones marcadas en rojo."
+  },
+  "statusSaved": {
+    "message": "Guardado. Los próximos mensajes usarán estas reglas."
+  },
+  "statusSaveFailed": {
+    "message": "No se pudo guardar: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "addFailed": {
+    "message": "Auto Bcc: no se pudo añadir $ADDRESSES$ en Cco. Añade la dirección a mano.",
+    "placeholders": {
+      "addresses": {
+        "content": "$1"
+      }
+    }
+  }
+}

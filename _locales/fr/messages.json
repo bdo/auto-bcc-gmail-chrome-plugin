@@ -1,0 +1,57 @@
+{
+  "languageCode": {
+    "message": "fr"
+  },
+  "extensionName": {
+    "message": "Règles Auto Bcc pour Gmail™"
+  },
+  "extensionDescription": {
+    "message": "Ajoute automatiquement des adresses en Cci dans Gmail selon l'adresse d'expédition."
+  },
+  "optionsIntro": {
+    "message": "Quand un message part de l'adresse « De », les adresses « Cci » sont ajoutées automatiquement."
+  },
+  "fromLabel": {
+    "message": "De"
+  },
+  "bccLabel": {
+    "message": "Cci"
+  },
+  "fromPlaceholder": {
+    "message": "moi@gmail.com"
+  },
+  "bccPlaceholder": {
+    "message": "copie@gmail.com, autre@gmail.com"
+  },
+  "addRule": {
+    "message": "Ajouter une règle"
+  },
+  "removeRule": {
+    "message": "Supprimer la règle"
+  },
+  "save": {
+    "message": "Enregistrer"
+  },
+  "statusInvalid": {
+    "message": "Corrige les adresses encadrées en rouge."
+  },
+  "statusSaved": {
+    "message": "Enregistré. Les prochains messages utiliseront ces règles."
+  },
+  "statusSaveFailed": {
+    "message": "Échec de l'enregistrement : $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "addFailed": {
+    "message": "Auto Bcc : impossible d'ajouter $ADDRESSES$ en Cci. Ajoute l'adresse à la main.",
+    "placeholders": {
+      "addresses": {
+        "content": "$1"
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "languageCode": {
+    "message": "it"
+  },
+  "extensionName": {
+    "message": "Regole Auto Bcc per Gmail™"
+  },
+  "extensionDescription": {
+    "message": "Aggiunge automaticamente indirizzi in Ccn in Gmail in base all'indirizzo del mittente."
+  },
+  "optionsIntro": {
+    "message": "Quando un messaggio parte dall'indirizzo «Da», gli indirizzi «Ccn» vengono aggiunti automaticamente."
+  },
+  "fromLabel": {
+    "message": "Da"
+  },
+  "bccLabel": {
+    "message": "Ccn"
+  },
+  "fromPlaceholder": {
+    "message": "io@gmail.com"
+  },
+  "bccPlaceholder": {
+    "message": "copia@gmail.com, altro@gmail.com"
+  },
+  "addRule": {
+    "message": "Aggiungi una regola"
+  },
+  "removeRule": {
+    "message": "Elimina la regola"
+  },
+  "save": {
+    "message": "Salva"
+  },
+  "statusInvalid": {
+    "message": "Correggi gli indirizzi evidenziati in rosso."
+  },
+  "statusSaved": {
+    "message": "Salvato. I prossimi messaggi useranno queste regole."
+  },
+  "statusSaveFailed": {
+    "message": "Salvataggio non riuscito: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "addFailed": {
+    "message": "Auto Bcc: impossibile aggiungere $ADDRESSES$ in Ccn. Aggiungi l'indirizzo a mano.",
+    "placeholders": {
+      "addresses": {
+        "content": "$1"
+      }
+    }
+  }
+}
