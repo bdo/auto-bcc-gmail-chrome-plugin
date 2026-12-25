@@ -8,7 +8,8 @@ from `_locales/*/messages.json`. Build the ZIP with `scripts/package.sh`.
 - **Homepage:** <https://github.com/bdo/auto-bcc-gmail-chrome-plugin>
 - **Support:** <https://github.com/bdo/auto-bcc-gmail-chrome-plugin/issues>
 - **Privacy policy:** <https://github.com/bdo/auto-bcc-gmail-chrome-plugin/blob/main/PRIVACY.md>
-- **Images:** `icons/icon128.png`, `screenshot-*.png` (1280×800), `promo-440x280.png`
+- **Images:** `icons/icon128.png`, `screenshot-*.png` (1280×800), `promo-440x280.png`,
+  `marquee-1400x560.png`
 
 ## Description (English)
 
